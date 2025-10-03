@@ -4,6 +4,14 @@ import { Server as SocketServer } from 'socket.io'
 import cors from 'cors'
 import { getRandomWord } from './words.js'
 
+// Avatares disponibles
+const AVATARS = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵']
+
+// Función para obtener un avatar aleatorio
+const getRandomAvatar = () => {
+    return AVATARS[Math.floor(Math.random() * AVATARS.length)]
+}
+
 const app = express()
 const server = http.createServer(app)
 
@@ -32,13 +40,14 @@ io.on('connection', (socket) => {
     // Unirse a una sala
     socket.on('join-room', ({ roomId, username }) => {
         socket.join(roomId)
-        
+
         const player = {
             id: socket.id,
             username: username || `Player${socket.id.slice(-4)}`,
+            avatar: getRandomAvatar(),
             score: 0
         }
-        
+
         players.set(socket.id, { ...player, roomId })
 
         // Inicializar sala si no existe
@@ -154,6 +163,7 @@ io.on('connection', (socket) => {
         if (room.hasGuessed.includes(socket.id)) {
             io.to(player.roomId).emit('chat-message', {
                 username: player.username,
+                avatar: player.avatar,
                 message: message,
                 timestamp: new Date().toISOString()
             })
@@ -181,6 +191,7 @@ io.on('connection', (socket) => {
             // Notificar a todos
             io.to(player.roomId).emit('correct-guess', {
                 username: player.username,
+                avatar: player.avatar,
                 word: room.currentWord,
                 points: points
             })
@@ -205,6 +216,7 @@ io.on('connection', (socket) => {
             // Respuesta incorrecta, enviar como mensaje normal
             io.to(player.roomId).emit('chat-message', {
                 username: player.username,
+                avatar: player.avatar,
                 message: message,
                 timestamp: new Date().toISOString()
             })
@@ -272,10 +284,13 @@ function startNewRound(room) {
     })
 
     // Notificar nueva ronda a TODOS
-    const drawerName = room.players.find(p => p.id === room.currentDrawer)?.username || 'Alguien'
+    const drawer = room.players.find(p => p.id === room.currentDrawer)
+    const drawerName = drawer?.username || 'Alguien'
+    const drawerAvatar = drawer?.avatar || '👤'
     io.to(room.id).emit('round-start', {
         round: room.round,
         drawer: drawerName,
+        drawerAvatar: drawerAvatar,
         timeLeft: ROUND_TIME
     })
 

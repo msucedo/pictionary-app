@@ -50,15 +50,15 @@ function App() {
             if (max) setMaxRounds(max)
         })
 
-        socket.on('round-start', ({ round, drawer, timeLeft: time }) => {
+        socket.on('round-start', ({ round, drawer, drawerAvatar, timeLeft: time }) => {
             setGameStarted(true)
             setCurrentRound(round)
             setTimeLeft(time)
             setGameOver(false)
-            
+
             setMessages(prev => [...prev, {
                 system: true,
-                message: `🎨 Ronda ${round} - ${drawer} está dibujando`,
+                message: `🎨 Ronda ${round} - ${drawerAvatar} ${drawer} está dibujando`,
                 timestamp: new Date().toISOString()
             }])
         })
@@ -77,10 +77,10 @@ function App() {
             setTimeLeft(time)
         })
 
-        socket.on('correct-guess', ({ username, word, points }) => {
+        socket.on('correct-guess', ({ username, avatar, word, points }) => {
             setMessages(prev => [...prev, {
                 system: true,
-                message: `🎉 ${username} adivinó la palabra "${word}" y ganó ${points} puntos!`,
+                message: `🎉 ${avatar} ${username} adivinó la palabra "${word}" y ganó ${points} puntos!`,
                 timestamp: new Date().toISOString()
             }])
 
@@ -346,6 +346,7 @@ function App() {
                         🏆 ¡Juego Terminado!
                     </h1>
                     <div className="text-center mb-8">
+                        <div className="text-6xl mb-4">{winner.avatar || '🏆'}</div>
                         <div className="text-3xl font-bold text-purple-600 mb-2">
                             Ganador: {winner.username}
                         </div>
@@ -365,6 +366,7 @@ function App() {
                                             <span className="text-2xl font-bold text-gray-400">
                                                 {index + 1}.
                                             </span>
+                                            <span className="text-2xl">{player.avatar || '👤'}</span>
                                             <span className="font-semibold">{player.username}</span>
                                         </div>
                                         <span className="text-xl font-bold text-purple-600">
@@ -440,12 +442,17 @@ function App() {
                                                 : 'bg-gray-100'
                                         }`}
                                     >
-                                        <div className="font-semibold">{player.username}</div>
-                                        <div className="text-sm text-gray-600">
-                                            {player.id === currentDrawer && '✏️ Dibujando'}
-                                            {player.id === socket.id && ' (Tú)'}
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-2xl">{player.avatar || '👤'}</span>
+                                            <div className="flex-1">
+                                                <div className="font-semibold">{player.username}</div>
+                                                <div className="text-sm text-gray-600">
+                                                    {player.id === currentDrawer && '✏️ Dibujando'}
+                                                    {player.id === socket.id && ' (Tú)'}
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="text-lg font-bold text-purple-600">
+                                        <div className="text-lg font-bold text-purple-600 mt-1">
                                             {player.score} pts
                                         </div>
                                     </li>
@@ -556,12 +563,15 @@ function App() {
                                     {msg.system ? (
                                         <div>{msg.message}</div>
                                     ) : (
-                                        <>
-                                            <div className="font-semibold text-sm text-purple-600">
-                                                {msg.username}
+                                        <div className="flex items-start gap-2">
+                                            <span className="text-xl">{msg.avatar || '👤'}</span>
+                                            <div className="flex-1">
+                                                <div className="font-semibold text-sm text-purple-600">
+                                                    {msg.username}
+                                                </div>
+                                                <div className="text-sm">{msg.message}</div>
                                             </div>
-                                            <div className="text-sm">{msg.message}</div>
-                                        </>
+                                        </div>
                                     )}
                                 </div>
                             ))}
