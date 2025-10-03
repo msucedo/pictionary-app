@@ -206,32 +206,52 @@ function App() {
     const getCanvasCoordinates = (e) => {
         const canvas = canvasRef.current
         const rect = canvas.getBoundingClientRect()
-        
+
         const scaleX = canvas.width / rect.width
         const scaleY = canvas.height / rect.height
-        
-        const x = (e.clientX - rect.left) * scaleX
-        const y = (e.clientY - rect.top) * scaleY
-        
+
+        // Soporte para touch y mouse
+        let clientX, clientY
+        if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX
+            clientY = e.touches[0].clientY
+        } else {
+            clientX = e.clientX
+            clientY = e.clientY
+        }
+
+        const x = (clientX - rect.left) * scaleX
+        const y = (clientY - rect.top) * scaleY
+
         return { x, y }
     }
 
     const startDrawing = (e) => {
         if (socket.id !== currentDrawer) return
-        
+
+        // Prevenir comportamiento por defecto en touch
+        if (e.type === 'touchstart') {
+            e.preventDefault()
+        }
+
         const { x, y } = getCanvasCoordinates(e)
 
         setIsDrawing(true)
         const ctx = ctxRef.current
         ctx.beginPath()
         ctx.moveTo(x, y)
-        
+
         socket.emit('start-drawing', { x, y })
     }
 
     const draw = (e) => {
         if (!isDrawing || socket.id !== currentDrawer) return
-        
+
+        // Prevenir scroll mientras se dibuja
+        if (e.type === 'touchmove') {
+            e.preventDefault()
+        }
+
         const { x, y } = getCanvasCoordinates(e)
 
         const ctx = ctxRef.current
@@ -499,11 +519,15 @@ function App() {
                                 ref={canvasRef}
                                 width={800}
                                 height={600}
-                                className="border-4 border-gray-300 bg-white cursor-crosshair w-full"
+                                className="border-4 border-gray-300 bg-white cursor-crosshair w-full touch-none"
                                 onMouseDown={startDrawing}
                                 onMouseMove={draw}
                                 onMouseUp={stopDrawing}
                                 onMouseLeave={stopDrawing}
+                                onTouchStart={startDrawing}
+                                onTouchMove={draw}
+                                onTouchEnd={stopDrawing}
+                                onTouchCancel={stopDrawing}
                             />
                             {!isMyTurn && (
                                 <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center rounded">
