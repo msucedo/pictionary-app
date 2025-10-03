@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import io from 'socket.io-client'
+import confetti from 'canvas-confetti'
 
 const socket = io('http://localhost:3000')
 
@@ -82,6 +83,13 @@ function App() {
                 message: `🎉 ${username} adivinó la palabra "${word}" y ganó ${points} puntos!`,
                 timestamp: new Date().toISOString()
             }])
+
+            // Animación de confetti cuando alguien adivina
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            })
         })
 
         socket.on('time-up', ({ word }) => {
@@ -97,6 +105,30 @@ function App() {
             setWinner(gameWinner)
             setPlayers(finalPlayers)
             setGameStarted(false)
+
+            // Confetti celebration cuando termina el juego
+            const duration = 3000
+            const end = Date.now() + duration
+
+            const frame = () => {
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                })
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                })
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame)
+                }
+            }
+            frame()
         })
 
         socket.on('start-drawing', (data) => {
@@ -490,12 +522,12 @@ function App() {
                         </div>
                         <div className="flex-1 overflow-y-auto p-4 space-y-2">
                             {messages.map((msg, index) => (
-                                <div 
-                                    key={index} 
-                                    className={msg.system 
+                                <div
+                                    key={index}
+                                    className={`${msg.system
                                         ? 'bg-yellow-100 p-2 rounded text-center font-semibold text-sm'
                                         : 'bg-gray-100 p-2 rounded'
-                                    }
+                                    } ${msg.message?.includes('adivinó la palabra') ? 'correct-guess-animation' : ''}`}
                                 >
                                     {msg.system ? (
                                         <div>{msg.message}</div>

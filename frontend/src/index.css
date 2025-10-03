@@ -11,3 +11,22 @@
 body {
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+@keyframes correct-guess-pulse {
+  0% {
+    transform: scale(1);
+    background-color: rgb(254, 249, 195);
+  }
+  50% {
+    transform: scale(1.05);
+    background-color: rgb(254, 240, 138);
+  }
+  100% {
+    transform: scale(1);
+    background-color: rgb(254, 249, 195);
+  }
+}
+
+.correct-guess-animation {
+  animation: correct-guess-pulse 0.6s ease-in-out;
+}
