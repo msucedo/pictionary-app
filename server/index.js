@@ -12,6 +12,70 @@ const getRandomAvatar = () => {
     return AVATARS[Math.floor(Math.random() * AVATARS.length)]
 }
 
+// Función para normalizar palabras (quitar tildes)
+const normalizeWord = (word) => {
+    return word.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+}
+
+// Función para calcular distancia de Levenshtein (similitud de palabras)
+const levenshteinDistance = (str1, str2) => {
+    const matrix = []
+
+    for (let i = 0; i <= str2.length; i++) {
+        matrix[i] = [i]
+    }
+
+    for (let j = 0; j <= str1.length; j++) {
+        matrix[0][j] = j
+    }
+
+    for (let i = 1; i <= str2.length; i++) {
+        for (let j = 1; j <= str1.length; j++) {
+            if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                matrix[i][j] = matrix[i - 1][j - 1]
+            } else {
+                matrix[i][j] = Math.min(
+                    matrix[i - 1][j - 1] + 1, // sustitución
+                    matrix[i][j - 1] + 1,     // inserción
+                    matrix[i - 1][j] + 1      // eliminación
+                )
+            }
+        }
+    }
+
+    return matrix[str2.length][str1.length]
+}
+
+// Función para verificar si una respuesta está "cerca" de la palabra correcta
+const isCloseGuess = (guess, correctWord) => {
+    const guessNorm = normalizeWord(guess)
+    const correctNorm = normalizeWord(correctWord)
+
+    // 1. Verificar si es exactamente igual sin tildes
+    if (guessNorm === correctNorm) {
+        return true
+    }
+
+    // 2. Verificar plural/singular (agregar o quitar 's' o 'es')
+    if (guessNorm + 's' === correctNorm || guessNorm === correctNorm + 's') {
+        return true
+    }
+    if (guessNorm + 'es' === correctNorm || guessNorm === correctNorm + 'es') {
+        return true
+    }
+
+    // 3. Verificar distancia de Levenshtein (solo 1 letra de diferencia)
+    const distance = levenshteinDistance(guessNorm, correctNorm)
+    if (distance === 1) {
+        return true
+    }
+
+    return false
+}
+
 const app = express()
 const server = http.createServer(app)
 
@@ -178,7 +242,7 @@ io.on('connection', (socket) => {
             // ¡CORRECTO!
             const timeLeft = room.timeLeft || 0
             const points = Math.max(50, Math.floor(timeLeft * 2)) // Más puntos si adivina rápido
-            
+
             // Actualizar puntos
             const playerInRoom = room.players.find(p => p.id === socket.id)
             if (playerInRoom) {
@@ -212,6 +276,11 @@ io.on('connection', (socket) => {
                 }, 3000) // 3 segundos de pausa
             }
 
+        } else if (isCloseGuess(guess, correctWord)) {
+            // ¡ESTÁ CERCA! Enviar notificación SOLO al jugador que escribió
+            socket.emit('close-guess')
+
+            // NO enviar el mensaje al chat para no dar pistas
         } else {
             // Respuesta incorrecta, enviar como mensaje normal
             io.to(player.roomId).emit('chat-message', {

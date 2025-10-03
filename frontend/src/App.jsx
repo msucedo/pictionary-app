@@ -25,7 +25,8 @@ function App() {
     const [timeLeft, setTimeLeft] = useState(60)
     const [gameOver, setGameOver] = useState(false)
     const [winner, setWinner] = useState(null)
-    
+    const [showCloseGuess, setShowCloseGuess] = useState(false)
+
     const canvasRef = useRef(null)
     const ctxRef = useRef(null)
     const messagesEndRef = useRef(null)
@@ -168,6 +169,13 @@ function App() {
             alert(message)
         })
 
+        socket.on('close-guess', () => {
+            setShowCloseGuess(true)
+            setTimeout(() => {
+                setShowCloseGuess(false)
+            }, 2000)
+        })
+
         return () => {
             socket.off('room-update')
             socket.off('round-start')
@@ -183,6 +191,7 @@ function App() {
             socket.off('clear-canvas')
             socket.off('chat-message')
             socket.off('error-message')
+            socket.off('close-guess')
         }
     }, [])
 
@@ -547,7 +556,16 @@ function App() {
                     </div>
 
                     {/* Chat */}
-                    <div className="bg-white rounded-lg shadow flex flex-col h-[700px]">
+                    <div className="bg-white rounded-lg shadow flex flex-col h-[700px] relative">
+                        {/* Mensaje "Estás cerca" */}
+                        {showCloseGuess && (
+                            <div className="absolute top-16 left-0 right-0 z-50 flex justify-center px-4">
+                                <div className="bg-yellow-400 text-yellow-900 font-bold px-6 py-3 rounded-lg shadow-lg close-guess-animation text-center">
+                                    🔥 ¡Estás cerca!
+                                </div>
+                            </div>
+                        )}
+
                         <div className="p-4 border-b">
                             <h2 className="text-xl font-bold">💬 Chat</h2>
                         </div>
