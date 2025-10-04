@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import io from 'socket.io-client'
 import confetti from 'canvas-confetti'
+import { soundManager } from './utils/sounds'
 
 const socket = io('http://localhost:3000')
 
@@ -26,6 +27,7 @@ function App() {
     const [gameOver, setGameOver] = useState(false)
     const [winner, setWinner] = useState(null)
     const [showCloseGuess, setShowCloseGuess] = useState(false)
+    const [isMuted, setIsMuted] = useState(false)
 
     const canvasRef = useRef(null)
     const ctxRef = useRef(null)
@@ -76,6 +78,13 @@ function App() {
 
         socket.on('timer-update', (time) => {
             setTimeLeft(time)
+
+            // Sonido tick-tock en los últimos 10 segundos
+            if (time === 10) {
+                soundManager.startTickTock()
+            } else if (time === 0) {
+                soundManager.stopTickTock()
+            }
         })
 
         socket.on('correct-guess', ({ username, avatar, word, points }) => {
@@ -84,6 +93,9 @@ function App() {
                 message: `🎉 ${avatar} ${username} adivinó la palabra "${word}" y ganó ${points} puntos!`,
                 timestamp: new Date().toISOString()
             }])
+
+            // Sonido ding cuando alguien adivina
+            soundManager.playDing()
 
             // Animación de confetti cuando alguien adivina
             confetti({
@@ -94,6 +106,10 @@ function App() {
         })
 
         socket.on('time-up', ({ word }) => {
+            soundManager.stopTickTock()
+            // Sonido de transición cuando termina el turno
+            soundManager.playTransition()
+
             setMessages(prev => [...prev, {
                 system: true,
                 message: `⏰ Se acabó el tiempo. La palabra era: "${word}"`,
@@ -106,6 +122,14 @@ function App() {
             setWinner(gameWinner)
             setPlayers(finalPlayers)
             setGameStarted(false)
+
+            // Detener tick-tock si está sonando
+            soundManager.stopTickTock()
+
+            // Sonido fanfarria cuando hay un ganador
+            if (gameWinner) {
+                soundManager.playFanfare()
+            }
 
             // Confetti celebration cuando termina el juego
             const duration = 3000
@@ -170,6 +194,9 @@ function App() {
         })
 
         socket.on('close-guess', () => {
+            // Sonido whoosh cuando aparece "cerca"
+            soundManager.playWhoosh()
+
             setShowCloseGuess(true)
             setTimeout(() => {
                 setShowCloseGuess(false)
@@ -291,9 +318,14 @@ function App() {
     const sendMessage = (e) => {
         e.preventDefault()
         if (!chatMessage.trim()) return
-        
+
         socket.emit('chat-message', chatMessage)
         setChatMessage('')
+    }
+
+    const toggleMute = () => {
+        const newMutedState = soundManager.toggleMute()
+        setIsMuted(newMutedState)
     }
 
     const colors = ['#000000', '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FFFFFF']
@@ -405,13 +437,20 @@ function App() {
                     <div>
                         <h1 className="text-2xl font-bold">🎨 Pictionary - Sala: {roomId}</h1>
                         <div className="text-sm">
-                            {gameStarted 
+                            {gameStarted
                                 ? `Ronda ${currentRound}/${maxRounds}`
                                 : 'Esperando para comenzar...'
                             }
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
+                        <button
+                            onClick={toggleMute}
+                            className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg font-bold transition-colors"
+                            title={isMuted ? 'Activar sonidos' : 'Silenciar sonidos'}
+                        >
+                            {isMuted ? '🔇' : '🔊'}
+                        </button>
                         {gameStarted && (
                             <div className="text-center">
                                 <div className="text-3xl font-bold">⏱️ {timeLeft}s</div>
