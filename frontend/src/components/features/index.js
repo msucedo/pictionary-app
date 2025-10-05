@@ -1,0 +1,7 @@
+export { JoinRoom } from './JoinRoom/JoinRoom'
+export { GameOver } from './GameOver/GameOver'
+export { Header } from './Header/Header'
+export { PlayersList } from './PlayersList/PlayersList'
+export { Canvas } from './Canvas/Canvas'
+export { Chat } from './Chat/Chat'
+export { GameLayout } from './GameLayout/GameLayout'
