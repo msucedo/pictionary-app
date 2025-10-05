@@ -1,13 +1,12 @@
 import { useEffect } from 'react'
-import { useCanvasContext } from '../context/CanvasContext'
+import { useSocketContext } from '../context/SocketContext'
 import { useGameContext } from '../context/GameContext'
-import { socket } from '../utils/config/socket'
 import { getCanvasCoordinates } from '../utils/helpers'
 import { CANVAS_CONFIG } from '../utils/constants'
 
 export const useCanvas = () => {
-    const { canvasRef, ctxRef, isDrawing, setIsDrawing, color, lineWidth } = useCanvasContext()
-    const { currentDrawer, joined } = useGameContext()
+    const { socket } = useSocketContext()
+    const { canvasRef, ctxRef, isDrawing, setIsDrawing, color, lineWidth, currentDrawer, joined } = useGameContext()
 
     // Initialize canvas
     useEffect(() => {

@@ -1,12 +1,10 @@
 import { useEffect } from 'react'
-import { useChatContext } from '../../../context/ChatContext'
 import { useGameContext } from '../../../context/GameContext'
 import { ChatMessage } from './ChatMessage'
 import { ChatInput } from './ChatInput'
 
 export const Chat = () => {
-    const { messages, messagesEndRef } = useChatContext()
-    const { showCloseGuess } = useGameContext()
+    const { messages, messagesEndRef, showCloseGuess } = useGameContext()
 
     // Auto-scroll
     useEffect(() => {

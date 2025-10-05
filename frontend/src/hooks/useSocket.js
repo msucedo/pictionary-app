@@ -1,13 +1,12 @@
 import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
-import { socket } from '../utils/config/socket'
+import { useSocketContext } from '../context/SocketContext'
 import { soundManager } from '../utils/sounds'
 import { useGameContext } from '../context/GameContext'
-import { useChatContext } from '../context/ChatContext'
-import { useCanvasContext } from '../context/CanvasContext'
 import { TIMER_CONFIG, CONFETTI_CONFIG } from '../utils/constants'
 
 export const useSocket = () => {
+    const { socket } = useSocketContext()
     const {
         setPlayers,
         setCurrentDrawer,
@@ -19,11 +18,11 @@ export const useSocket = () => {
         setTimeLeft,
         setGameOver,
         setWinner,
-        setShowCloseGuess
+        setShowCloseGuess,
+        setMessages,
+        ctxRef,
+        canvasRef
     } = useGameContext()
-
-    const { setMessages } = useChatContext()
-    const { ctxRef, canvasRef } = useCanvasContext()
 
     useEffect(() => {
         // Room updates

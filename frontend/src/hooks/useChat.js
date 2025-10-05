@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { socket } from '../utils/config/socket'
-import { useChatContext } from '../context/ChatContext'
+import { useSocketContext } from '../context/SocketContext'
+import { useGameContext } from '../context/GameContext'
 
 export const useChat = () => {
-    const { chatMessage, setChatMessage, messagesEndRef, setMessages } = useChatContext()
+    const { socket } = useSocketContext()
+    const { chatMessage, setChatMessage, messagesEndRef } = useGameContext()
 
     // Auto-scroll
     useEffect(() => {

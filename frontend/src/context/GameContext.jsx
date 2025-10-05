@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useRef } from 'react'
 import { DEFAULT_MAX_ROUNDS, DEFAULT_TIME } from '../utils/constants'
 
 const GameContext = createContext()
@@ -12,6 +12,7 @@ export const useGameContext = () => {
 }
 
 export const GameProvider = ({ children }) => {
+    // Game state
     const [username, setUsername] = useState('')
     const [roomId, setRoomId] = useState('')
     const [joined, setJoined] = useState(false)
@@ -30,7 +31,20 @@ export const GameProvider = ({ children }) => {
     const [showCloseGuess, setShowCloseGuess] = useState(false)
     const [isMuted, setIsMuted] = useState(false)
 
+    // Canvas state
+    const [isDrawing, setIsDrawing] = useState(false)
+    const [color, setColor] = useState('#000000')
+    const [lineWidth, setLineWidth] = useState(2)
+    const canvasRef = useRef(null)
+    const ctxRef = useRef(null)
+
+    // Chat state
+    const [messages, setMessages] = useState([])
+    const [chatMessage, setChatMessage] = useState('')
+    const messagesEndRef = useRef(null)
+
     const value = {
+        // Game
         username,
         setUsername,
         roomId,
@@ -60,7 +74,22 @@ export const GameProvider = ({ children }) => {
         showCloseGuess,
         setShowCloseGuess,
         isMuted,
-        setIsMuted
+        setIsMuted,
+        // Canvas
+        isDrawing,
+        setIsDrawing,
+        color,
+        setColor,
+        lineWidth,
+        setLineWidth,
+        canvasRef,
+        ctxRef,
+        // Chat
+        messages,
+        setMessages,
+        chatMessage,
+        setChatMessage,
+        messagesEndRef
     }
 
     return <GameContext.Provider value={value}>{children}</GameContext.Provider>

@@ -1,12 +1,10 @@
-import { useCanvasContext } from '../../../context/CanvasContext'
 import { useGameContext } from '../../../context/GameContext'
 import { useGame } from '../../../hooks/useGame'
 import { useCanvas } from '../../../hooks/useCanvas'
 import { CANVAS_CONFIG } from '../../../utils/constants'
 
 export const CanvasBoard = () => {
-    const { canvasRef } = useCanvasContext()
-    const { gameStarted } = useGameContext()
+    const { canvasRef, gameStarted } = useGameContext()
     const { isMyTurn } = useGame()
     const { startDrawing, draw, stopDrawing } = useCanvas()
 

@@ -1,6 +1,5 @@
+import { SocketProvider } from './context/SocketContext'
 import { GameProvider } from './context/GameContext'
-import { CanvasProvider } from './context/CanvasContext'
-import { ChatProvider } from './context/ChatContext'
 import { useGameContext } from './context/GameContext'
 import { useSocket } from './hooks/useSocket'
 import { JoinRoom } from './components/features/JoinRoom/JoinRoom'
@@ -21,13 +20,11 @@ function GameController() {
 
 function App() {
     return (
-        <GameProvider>
-            <CanvasProvider>
-                <ChatProvider>
-                    <GameController />
-                </ChatProvider>
-            </CanvasProvider>
-        </GameProvider>
+        <SocketProvider>
+            <GameProvider>
+                <GameController />
+            </GameProvider>
+        </SocketProvider>
     )
 }
 

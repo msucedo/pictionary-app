@@ -1,11 +1,9 @@
-import { useChatContext } from '../../../context/ChatContext'
 import { useGameContext } from '../../../context/GameContext'
 import { useGame } from '../../../hooks/useGame'
 import { useChat } from '../../../hooks/useChat'
 
 export const ChatInput = () => {
-    const { chatMessage, setChatMessage } = useChatContext()
-    const { gameStarted } = useGameContext()
+    const { chatMessage, setChatMessage, gameStarted } = useGameContext()
     const { isMyTurn } = useGame()
     const { sendMessage } = useChat()
 
